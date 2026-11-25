@@ -1,5 +1,7 @@
 @page "/a-propos"
 
+@implements IAsyncDisposable
+
 @inject ISiteContentService Contenu
 
 @inject DotnetNiger.Application.Abstractions.ICurrentUserService Utilisateur
@@ -271,16 +273,33 @@ else
 @code {
     private AProposVue? _APropos;
     private bool _erreur;
+    private CancellationTokenSource? _cts;
 
     protected override async Task OnInitializedAsync()
     {
+        _cts = new CancellationTokenSource();
+
         try
         {
-            _APropos = await Contenu.ChargerAProposAsync();
+            // Ajouter un timeout de 30 secondes pour éviter les blocages
+            _cts.CancelAfter(TimeSpan.FromSeconds(30));
+            _APropos = await Contenu.ChargerAProposAsync(_cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // L'utilisateur a quitté la page, c'est normal
+            _erreur = false;
         }
         catch
         {
             _erreur = true;
         }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        await ValueTask.CompletedTask;
     }
 }

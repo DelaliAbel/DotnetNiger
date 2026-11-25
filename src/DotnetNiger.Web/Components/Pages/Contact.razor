@@ -162,6 +162,17 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _Canaux = (await Reglages.LirePourAffichageAsync()).Canaux;
+        try
+        {
+            _Canaux = (await Reglages.LirePourAffichageAsync()).Canaux;
+        }
+        catch (OperationCanceledException)
+        {
+            // L'utilisateur a quitté la page, c'est normal
+        }
+        catch
+        {
+            // Ignorer les erreurs de chargement - afficher la page vide plutôt qu'une erreur
+        }
     }
 }

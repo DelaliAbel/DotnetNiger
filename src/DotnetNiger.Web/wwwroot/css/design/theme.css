@@ -4140,8 +4140,12 @@
   }
 
   .admin__barre {
-    background: var(--site-surface);
+    background: var(--color-violet-50);
     border-bottom: 1px solid var(--site-border);
+  }
+
+  .dark .admin__barre {
+    background: var(--site-surface);
   }
 
   /* --- Tiroir mobile ---

@@ -151,8 +151,19 @@
 
         var cible = href.TrimStart('/');
 
-        return adresse.Equals(cible, StringComparison.OrdinalIgnoreCase)
-            || adresse.StartsWith(cible + "/", StringComparison.OrdinalIgnoreCase);
+        // Exact match first
+        if (adresse.Equals(cible, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        // Prefix match: only if next char after prefix is '/'
+        if (adresse.StartsWith(cible + "/", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>

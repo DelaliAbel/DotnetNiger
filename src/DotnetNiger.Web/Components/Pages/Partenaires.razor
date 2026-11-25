@@ -156,6 +156,11 @@ else
         {
             _Partenaires = await Contenu.ChargerPartenairesAsync();
         }
+        catch (OperationCanceledException)
+        {
+            // L'utilisateur a quitté la page, c'est normal
+            _erreur = false;
+        }
         catch
         {
             _erreur = true;

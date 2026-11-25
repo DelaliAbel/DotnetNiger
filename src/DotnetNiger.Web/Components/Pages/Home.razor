@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 
 @inject ISiteContentService Contenu
 @inject DotnetNiger.Application.Abstractions.ICurrentUserService Utilisateur
@@ -376,6 +376,11 @@ else
         {
             _Accueil = await Contenu.ChargerAccueilAsync();
             _canaux = (await Reglages.LirePourAffichageAsync()).Canaux;
+        }
+        catch (OperationCanceledException)
+        {
+            // L'utilisateur a quitté la page, c'est normal
+            _erreur = false;
         }
         catch
         {
