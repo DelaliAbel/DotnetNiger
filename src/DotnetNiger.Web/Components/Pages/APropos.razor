@@ -6,6 +6,8 @@
 
 @inject DotnetNiger.Application.Abstractions.ICurrentUserService Utilisateur
 
+@inject DotnetNiger.Web.Services.Reglages.ServiceReglages Reglages
+
 <PageTitle>À propos — DotnetNiger, la communauté des développeurs .NET au Niger</PageTitle>
 <HeadContent>
     <DnSeo Titre="À propos"
@@ -55,9 +57,9 @@ else
                     <span class="hero__panel__dot bg-vert-400"></span>
                     <span class="hero__panel__dot bg-violet-300"></span>
                 </div>
-                <img class="hero__panel__image" src="/images/img3.jpg" loading="lazy"
+                <img class="hero__panel__image" src="@(_reglages?.ImageAProposUrl ?? "/images/img3.jpg")" loading="lazy"
                      width="640" height="480"
-                alt="Atelier DotnetNiger : des développeurs .NET du Niger autour de leurs ordinateurs portables" />
+                     alt="@(_reglages?.ImageAProposAlt ?? "Atelier DotnetNiger : des développeurs .NET du Niger autour de leurs ordinateurs portables")" />
             </div>
         </div>
     </section>
@@ -272,6 +274,7 @@ else
 
 @code {
     private AProposVue? _APropos;
+    private DotnetNiger.Web.Services.Reglages.ReglagesVue? _reglages;
     private bool _erreur;
     private CancellationTokenSource? _cts;
 
@@ -284,6 +287,7 @@ else
             // Ajouter un timeout de 30 secondes pour éviter les blocages
             _cts.CancelAfter(TimeSpan.FromSeconds(30));
             _APropos = await Contenu.ChargerAProposAsync(_cts.Token);
+            _reglages = await Reglages.LireAsync(_cts.Token);
         }
         catch (OperationCanceledException)
         {

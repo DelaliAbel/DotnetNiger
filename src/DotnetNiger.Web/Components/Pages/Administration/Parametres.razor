@@ -153,6 +153,119 @@ else
 </section>
 
 <section class="admin-section">
+    <h2 class="admin-section__titre">Visuels des pages</h2>
+
+    <p class="admin-formulaire__aide">
+        Images principales (hero) des pages publiques. Chaque image peut avoir un texte alternatif personnalisé.
+        Laissez vide pour conserver l'image par défaut du site.
+    </p>
+
+    <div class="admin-formulaire">
+        <!-- Page Accueil -->
+        <div class="admin-formulaire__champ">
+            <label class="admin-formulaire__intitule">Image de la page Accueil</label>
+
+            @if (!string.IsNullOrWhiteSpace(_formeImageAccueilUrl))
+            {
+                <div class="admin-apercu">
+                    <img src="@_formeImageAccueilUrl" alt="@(_formeImageAccueilAlt ?? "Image de la page Accueil")" />
+
+                    <button type="button" class="btn btn--rouge btn--sm" @onclick="() => _formeImageAccueilUrl = string.Empty">
+                        Retirer l'image
+                    </button>
+                </div>
+            }
+
+            <label class="admin-fichier-bouton">
+                <input class="admin-fichier" type="file" @ref="_champImageAccueil"
+                       accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                       @onchange="TeleverserImageAccueil" />
+                <span class="btn btn--secondary">
+                    <DnIcon Name="upload" Size="15" />
+                    @(string.IsNullOrWhiteSpace(_formeImageAccueilUrl) ? "Choisir une image" : "Remplacer l'image")
+                </span>
+            </label>
+
+            <input class="input" type="text" maxlength="500"
+                   placeholder="Texte alternatif (accessibilité)"
+                   @bind="_formeImageAccueilAlt" @bind:event="oninput" />
+
+            <p class="admin-formulaire__aide">
+                Affichée en haut de la page Accueil. Le texte alternatif est important pour l'accessibilité.
+            </p>
+        </div>
+
+        <!-- Page À propos -->
+        <div class="admin-formulaire__champ">
+            <label class="admin-formulaire__intitule">Image de la page À propos</label>
+
+            @if (!string.IsNullOrWhiteSpace(_formeImageAProposUrl))
+            {
+                <div class="admin-apercu">
+                    <img src="@_formeImageAProposUrl" alt="@(_formeImageAProposAlt ?? "Image de la page À propos")" />
+
+                    <button type="button" class="btn btn--rouge btn--sm" @onclick="() => _formeImageAProposUrl = string.Empty">
+                        Retirer l'image
+                    </button>
+                </div>
+            }
+
+            <label class="admin-fichier-bouton">
+                <input class="admin-fichier" type="file" @ref="_champImageAPropos"
+                       accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                       @onchange="TeleverserImageAPropos" />
+                <span class="btn btn--secondary">
+                    <DnIcon Name="upload" Size="15" />
+                    @(string.IsNullOrWhiteSpace(_formeImageAProposUrl) ? "Choisir une image" : "Remplacer l'image")
+                </span>
+            </label>
+
+            <input class="input" type="text" maxlength="500"
+                   placeholder="Texte alternatif (accessibilité)"
+                   @bind="_formeImageAProposAlt" @bind:event="oninput" />
+
+            <p class="admin-formulaire__aide">
+                Affichée en haut de la page À propos.
+            </p>
+        </div>
+
+        <!-- Page Communauté -->
+        <div class="admin-formulaire__champ">
+            <label class="admin-formulaire__intitule">Image de la page Communauté</label>
+
+            @if (!string.IsNullOrWhiteSpace(_formeImageCommunauteUrl))
+            {
+                <div class="admin-apercu">
+                    <img src="@_formeImageCommunauteUrl" alt="@(_formeImageCommunauteAlt ?? "Image de la page Communauté")" />
+
+                    <button type="button" class="btn btn--rouge btn--sm" @onclick="() => _formeImageCommunauteUrl = string.Empty">
+                        Retirer l'image
+                    </button>
+                </div>
+            }
+
+            <label class="admin-fichier-bouton">
+                <input class="admin-fichier" type="file" @ref="_champImageCommunaute"
+                       accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                       @onchange="TeleverserImageCommunaute" />
+                <span class="btn btn--secondary">
+                    <DnIcon Name="upload" Size="15" />
+                    @(string.IsNullOrWhiteSpace(_formeImageCommunauteUrl) ? "Choisir une image" : "Remplacer l'image")
+                </span>
+            </label>
+
+            <input class="input" type="text" maxlength="500"
+                   placeholder="Texte alternatif (accessibilité)"
+                   @bind="_formeImageCommunauteAlt" @bind:event="oninput" />
+
+            <p class="admin-formulaire__aide">
+                Affichée en haut de la page Communauté.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="admin-section">
     <h2 class="admin-section__titre">Disponibilité</h2>
 
     <div class="admin-formulaire">
@@ -201,7 +314,7 @@ else
 }
 
 @code {
-    private ReglagesVue _valeurs = new(null, null, null, null, null, null, null, null, null, false);
+    private ReglagesVue _valeurs = new(null, null, null, null, null, null, null, null, null, false, null, null, null, null, null, null);
 
     private string _formeLogo = string.Empty;
 
@@ -220,6 +333,18 @@ else
     private string _formeYoutube = string.Empty;
 
     private string _formeFacebook = string.Empty;
+
+    private string _formeImageAccueilUrl = string.Empty;
+
+    private string _formeImageAccueilAlt = string.Empty;
+
+    private string _formeImageAProposUrl = string.Empty;
+
+    private string _formeImageAProposAlt = string.Empty;
+
+    private string _formeImageCommunauteUrl = string.Empty;
+
+    private string _formeImageCommunauteAlt = string.Empty;
 
     private bool _formeMaintenance;
 
@@ -240,6 +365,12 @@ else
     private string? _erreur;
 
     private ElementReference _champLogo;
+
+    private ElementReference _champImageAccueil;
+
+    private ElementReference _champImageAPropos;
+
+    private ElementReference _champImageCommunaute;
 
     private readonly List<Annonce> _messages = [];
 
@@ -267,6 +398,12 @@ else
         _formeX = _valeurs.X ?? string.Empty;
         _formeYoutube = _valeurs.Youtube ?? string.Empty;
         _formeFacebook = _valeurs.Facebook ?? string.Empty;
+        _formeImageAccueilUrl = _valeurs.ImageAccueilUrl ?? string.Empty;
+        _formeImageAccueilAlt = _valeurs.ImageAccueilAlt ?? string.Empty;
+        _formeImageAProposUrl = _valeurs.ImageAProposUrl ?? string.Empty;
+        _formeImageAProposAlt = _valeurs.ImageAProposAlt ?? string.Empty;
+        _formeImageCommunauteUrl = _valeurs.ImageCommunauteUrl ?? string.Empty;
+        _formeImageCommunauteAlt = _valeurs.ImageCommunauteAlt ?? string.Empty;
         _formeMaintenance = _valeurs.Maintenance;
     }
 
@@ -304,6 +441,87 @@ else
         }
     }
 
+    private async Task TeleverserImageAccueil()
+    {
+        _depotEnCours = true;
+
+        try
+        {
+            await JS.InvokeVoidAsync("DnAdminScripts.assure", true);
+
+            var reponse = await JS.InvokeAsync<ReponseApi>(
+                "DnApi.televerseFichier", "/api/images", "file", _champImageAccueil);
+
+            if (reponse.Ok && reponse.Url is { Length: > 0 })
+            {
+                _formeImageAccueilUrl = reponse.Url;
+                _erreur = null;
+            }
+            else
+            {
+                _erreur = Raison(reponse);
+            }
+        }
+        finally
+        {
+            _depotEnCours = false;
+        }
+    }
+
+    private async Task TeleverserImageAPropos()
+    {
+        _depotEnCours = true;
+
+        try
+        {
+            await JS.InvokeVoidAsync("DnAdminScripts.assure", true);
+
+            var reponse = await JS.InvokeAsync<ReponseApi>(
+                "DnApi.televerseFichier", "/api/images", "file", _champImageAPropos);
+
+            if (reponse.Ok && reponse.Url is { Length: > 0 })
+            {
+                _formeImageAProposUrl = reponse.Url;
+                _erreur = null;
+            }
+            else
+            {
+                _erreur = Raison(reponse);
+            }
+        }
+        finally
+        {
+            _depotEnCours = false;
+        }
+    }
+
+    private async Task TeleverserImageCommunaute()
+    {
+        _depotEnCours = true;
+
+        try
+        {
+            await JS.InvokeVoidAsync("DnAdminScripts.assure", true);
+
+            var reponse = await JS.InvokeAsync<ReponseApi>(
+                "DnApi.televerseFichier", "/api/images", "file", _champImageCommunaute);
+
+            if (reponse.Ok && reponse.Url is { Length: > 0 })
+            {
+                _formeImageCommunauteUrl = reponse.Url;
+                _erreur = null;
+            }
+            else
+            {
+                _erreur = Raison(reponse);
+            }
+        }
+        finally
+        {
+            _depotEnCours = false;
+        }
+    }
+
     private async Task Enregistrer()
     {
         _envoi = true;
@@ -323,6 +541,12 @@ else
                     youtubeUrl = _formeYoutube,
                     facebookUrl = _formeFacebook,
                     maintenance = _formeMaintenance,
+                    imageAccueilUrl = _formeImageAccueilUrl,
+                    imageAccueilAlt = _formeImageAccueilAlt,
+                    imageAProposUrl = _formeImageAProposUrl,
+                    imageAProposAlt = _formeImageAProposAlt,
+                    imageCommunauteUrl = _formeImageCommunauteUrl,
+                    imageCommunauteAlt = _formeImageCommunauteAlt,
                 });
 
             if (!reponse.Ok)

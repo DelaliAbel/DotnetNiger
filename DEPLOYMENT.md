@@ -1,18 +1,24 @@
 # Déploiement
 
-Clés à renseigner dans les variables d'environnement du site.
+Clés à renseigner dans les variables d'environnement du site. Sur MonsterASP : panneau → site →
+**Scripting → Environment variables**, puis **Restart application**. Selon MonsterASP, ces variables ne
+sont pas stockées dans les fichiers publiés.
+
+En production, le site refuse de démarrer tant qu'une clé marquée **obligatoire** manque. Le journal
+stdout liste alors les clés à renseigner.
 
 ## Base de données
 
 | Clé | Valeur |
 |---|---|
-| `ConnectionStrings__Default` | chaîne de connexion SQL Server |
+| `ConnectionStrings__Default` | **obligatoire**. Chaîne SQL Server de l'hébergeur, avec identifiant et mot de passe SQL |
 | `Database__Provider` | `SqlServer` |
-| `Database__Initialization` | `None` |
+| `Database__Initialization` | `Migrate` : le site applique les migrations en attente au démarrage. Indispensable sur une base neuve, qui n'a encore aucune table. `None` suppose que les migrations ont été appliquées à part, avant la publication. |
 
 ## Courriel
 
-Sans ces valeurs, rien n'est envoyé.
+`Email__Host`, `Email__FromAddress` et `Email__SiteUrl` (en `https`) sont **obligatoires** :
+sans eux, le site ne démarre pas.
 
 | Clé | Valeur |
 |---|---|
@@ -28,13 +34,14 @@ Sans ces valeurs, rien n'est envoyé.
 
 ## Premier administrateur
 
-Base neuve seulement, à vider ensuite.
+Base neuve seulement, à supprimer ensuite. L'adresse sert d'identifiant de connexion. Le mot de passe
+doit compter 12 caractères au moins, avec majuscule, minuscule, chiffre et symbole. Sinon, le compte
+n'est pas créé et le journal l'indique, mais le site démarre quand même.
 
 | Clé | Valeur |
 |---|---|
 | `AdminBootstrap__Email` | adresse du compte |
 | `AdminBootstrap__Password` | mot de passe initial |
-| `AdminBootstrap__DisplayName` | `Admin` |
 
 ## Connexion externe
 

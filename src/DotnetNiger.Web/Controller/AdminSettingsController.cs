@@ -74,6 +74,12 @@ public sealed class AdminSettingsController(
             (ClesReglage.Youtube, request.YoutubeUrl),
             (ClesReglage.Facebook, request.FacebookUrl),
             (ClesReglage.Maintenance, request.Maintenance ? "true" : null),
+            (ClesReglage.ImageAccueilUrl, request.ImageAccueilUrl),
+            (ClesReglage.ImageAccueilAlt, request.ImageAccueilAlt),
+            (ClesReglage.ImageAProposUrl, request.ImageAProposUrl),
+            (ClesReglage.ImageAProposAlt, request.ImageAProposAlt),
+            (ClesReglage.ImageCommunauteUrl, request.ImageCommunauteUrl),
+            (ClesReglage.ImageCommunauteAlt, request.ImageCommunauteAlt),
         };
 
         // Les réglages sont écrits l'un après l'autre : une clé refusée arrête l'écriture
@@ -101,5 +107,11 @@ public sealed class AdminSettingsController(
         valeurs.X,
         valeurs.Youtube,
         valeurs.Facebook,
-        valeurs.Maintenance);
+        valeurs.Maintenance,
+        valeurs.ImageAccueilUrl,
+        valeurs.ImageAccueilAlt,
+        valeurs.ImageAProposUrl,
+        valeurs.ImageAProposAlt,
+        valeurs.ImageCommunauteUrl,
+        valeurs.ImageCommunauteAlt);
 }

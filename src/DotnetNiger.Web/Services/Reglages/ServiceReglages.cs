@@ -24,6 +24,12 @@ public sealed record CanalSite(string Nom, string Url, string Icone);
 /// <param name="Youtube">Chaîne YouTube, ou <see langword="null"/>.</param>
 /// <param name="Facebook">Page Facebook, ou <see langword="null"/>.</param>
 /// <param name="Maintenance">Vrai quand le site public est en maintenance.</param>
+/// <param name="ImageAccueilUrl">URL de l'image hero de la page Accueil, ou <see langword="null"/>.</param>
+/// <param name="ImageAccueilAlt">Texte alternatif de l'image hero de la page Accueil, ou <see langword="null"/>.</param>
+/// <param name="ImageAProposUrl">URL de l'image hero de la page À propos, ou <see langword="null"/>.</param>
+/// <param name="ImageAProposAlt">Texte alternatif de l'image hero de la page À propos, ou <see langword="null"/>.</param>
+/// <param name="ImageCommunauteUrl">URL de l'image hero de la page Communauté, ou <see langword="null"/>.</param>
+/// <param name="ImageCommunauteAlt">Texte alternatif de l'image hero de la page Communauté, ou <see langword="null"/>.</param>
 public sealed record ReglagesVue(
     string? Logo,
     string? Courriel,
@@ -34,7 +40,13 @@ public sealed record ReglagesVue(
     string? X,
     string? Youtube,
     string? Facebook,
-    bool Maintenance);
+    bool Maintenance,
+    string? ImageAccueilUrl,
+    string? ImageAccueilAlt,
+    string? ImageAProposUrl,
+    string? ImageAProposAlt,
+    string? ImageCommunauteUrl,
+    string? ImageCommunauteAlt);
 
 /// <summary>Les mêmes réglages, avec la liste des canaux à afficher.</summary>
 /// <param name="Valeurs">Réglages bruts.</param>
@@ -186,6 +198,12 @@ public sealed class ServiceReglages(
             Valeur(ClesReglage.X),
             Valeur(ClesReglage.Youtube),
             Valeur(ClesReglage.Facebook),
-            string.Equals(Valeur(ClesReglage.Maintenance), "true", StringComparison.OrdinalIgnoreCase));
+            string.Equals(Valeur(ClesReglage.Maintenance), "true", StringComparison.OrdinalIgnoreCase),
+            Valeur(ClesReglage.ImageAccueilUrl),
+            Valeur(ClesReglage.ImageAccueilAlt),
+            Valeur(ClesReglage.ImageAProposUrl),
+            Valeur(ClesReglage.ImageAProposAlt),
+            Valeur(ClesReglage.ImageCommunauteUrl),
+            Valeur(ClesReglage.ImageCommunauteAlt));
     }
 }

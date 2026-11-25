@@ -13,6 +13,12 @@ namespace DotnetNiger.Web.Controller.Contracts;
 /// <param name="YoutubeUrl">Chaîne YouTube, ou <see langword="null"/>.</param>
 /// <param name="FacebookUrl">Page Facebook, ou <see langword="null"/>.</param>
 /// <param name="Maintenance">Vrai quand le site public est en maintenance.</param>
+/// <param name="ImageAccueilUrl">URL de l'image hero de la page Accueil, ou <see langword="null"/>.</param>
+/// <param name="ImageAccueilAlt">Texte alternatif de l'image hero de la page Accueil, ou <see langword="null"/>.</param>
+/// <param name="ImageAProposUrl">URL de l'image hero de la page À propos, ou <see langword="null"/>.</param>
+/// <param name="ImageAProposAlt">Texte alternatif de l'image hero de la page À propos, ou <see langword="null"/>.</param>
+/// <param name="ImageCommunauteUrl">URL de l'image hero de la page Communauté, ou <see langword="null"/>.</param>
+/// <param name="ImageCommunauteAlt">Texte alternatif de l'image hero de la page Communauté, ou <see langword="null"/>.</param>
 public sealed record SiteSettingsResponse(
     string? Logo,
     string? Email,
@@ -23,7 +29,13 @@ public sealed record SiteSettingsResponse(
     string? XUrl,
     string? YoutubeUrl,
     string? FacebookUrl,
-    bool Maintenance);
+    bool Maintenance,
+    string? ImageAccueilUrl,
+    string? ImageAccueilAlt,
+    string? ImageAProposUrl,
+    string? ImageAProposAlt,
+    string? ImageCommunauteUrl,
+    string? ImageCommunauteAlt);
 
 /// <summary>Demande de modification des réglages du site.</summary>
 /// <param name="Logo">Logo du site, ou <see langword="null"/> pour le retirer.</param>
@@ -36,6 +48,12 @@ public sealed record SiteSettingsResponse(
 /// <param name="YoutubeUrl">Chaîne YouTube, ou <see langword="null"/>.</param>
 /// <param name="FacebookUrl">Page Facebook, ou <see langword="null"/>.</param>
 /// <param name="Maintenance">Vrai pour fermer le site public et afficher la page de maintenance.</param>
+/// <param name="ImageAccueilUrl">URL de l'image hero de la page Accueil, ou <see langword="null"/> pour la retirer.</param>
+/// <param name="ImageAccueilAlt">Texte alternatif de l'image hero de la page Accueil, ou <see langword="null"/> pour le retirer.</param>
+/// <param name="ImageAProposUrl">URL de l'image hero de la page À propos, ou <see langword="null"/> pour la retirer.</param>
+/// <param name="ImageAProposAlt">Texte alternatif de l'image hero de la page À propos, ou <see langword="null"/> pour le retirer.</param>
+/// <param name="ImageCommunauteUrl">URL de l'image hero de la page Communauté, ou <see langword="null"/> pour la retirer.</param>
+/// <param name="ImageCommunauteAlt">Texte alternatif de l'image hero de la page Communauté, ou <see langword="null"/> pour le retirer.</param>
 /// <remarks>
 /// Les champs sont nommés comme sur le site, en anglais : c'est la convention des contrats
 /// d'API du projet. Une adresse laissée vide retire le réglage — et donc l'entrée du pied de
@@ -51,4 +69,10 @@ public sealed record UpdateSiteSettingsRequest(
     [StringLength(500)] string? XUrl = null,
     [StringLength(500)] string? YoutubeUrl = null,
     [StringLength(500)] string? FacebookUrl = null,
-    bool Maintenance = false);
+    bool Maintenance = false,
+    [StringLength(500)] string? ImageAccueilUrl = null,
+    [StringLength(500)] string? ImageAccueilAlt = null,
+    [StringLength(500)] string? ImageAProposUrl = null,
+    [StringLength(500)] string? ImageAProposAlt = null,
+    [StringLength(500)] string? ImageCommunauteUrl = null,
+    [StringLength(500)] string? ImageCommunauteAlt = null);

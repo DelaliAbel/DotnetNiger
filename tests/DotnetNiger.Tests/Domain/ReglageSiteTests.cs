@@ -143,4 +143,60 @@ public sealed class ReglageSiteTests
             Assert.Equal(cle, reglage.Cle);
         });
     }
+
+    [Theory]
+    [InlineData(ClesReglage.ImageAccueilUrl)]
+    [InlineData(ClesReglage.ImageAccueilAlt)]
+    [InlineData(ClesReglage.ImageAProposUrl)]
+    [InlineData(ClesReglage.ImageAProposAlt)]
+    [InlineData(ClesReglage.ImageCommunauteUrl)]
+    [InlineData(ClesReglage.ImageCommunauteAlt)]
+    public void Constructeur_AccepteLesClesImage(string cle)
+    {
+        var reglage = new ReglageSite(cle, "/images/hero.jpg");
+
+        Assert.Equal(cle, reglage.Cle);
+        Assert.Equal("/images/hero.jpg", reglage.Valeur);
+    }
+
+    [Theory]
+    [InlineData(ClesReglage.ImageAccueilUrl, "https://exemple.test/hero.jpg")]
+    [InlineData(ClesReglage.ImageAccueilAlt, "Photo de communauté")]
+    [InlineData(ClesReglage.ImageAProposUrl, "/api/images/42")]
+    [InlineData(ClesReglage.ImageAProposAlt, "Atelier de développement")]
+    [InlineData(ClesReglage.ImageCommunauteUrl, "https://cdn.exemple.test/communaute.png")]
+    [InlineData(ClesReglage.ImageCommunauteAlt, "Développeurs réunis")]
+    public void Constructeur_AccepteLesValeursImage(string cle, string valeur)
+    {
+        var reglage = new ReglageSite(cle, valeur);
+
+        Assert.Equal(cle, reglage.Cle);
+        Assert.Equal(valeur, reglage.Valeur);
+    }
+
+    [Theory]
+    [InlineData(ClesReglage.ImageAccueilUrl)]
+    [InlineData(ClesReglage.ImageAProposUrl)]
+    [InlineData(ClesReglage.ImageCommunauteUrl)]
+    public void Definir_RemplaceLaUrlImage(string cle)
+    {
+        var reglage = new ReglageSite(cle, "/images/old.jpg");
+
+        reglage.Definir("/images/new.jpg");
+
+        Assert.Equal("/images/new.jpg", reglage.Valeur);
+    }
+
+    [Theory]
+    [InlineData(ClesReglage.ImageAccueilAlt)]
+    [InlineData(ClesReglage.ImageAProposAlt)]
+    [InlineData(ClesReglage.ImageCommunauteAlt)]
+    public void Definir_RemplaceLAltImage(string cle)
+    {
+        var reglage = new ReglageSite(cle, "Ancien texte");
+
+        reglage.Definir("Nouveau texte");
+
+        Assert.Equal("Nouveau texte", reglage.Valeur);
+    }
 }
