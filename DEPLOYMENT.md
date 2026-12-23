@@ -20,6 +20,9 @@ stdout liste alors les clés à renseigner.
 `Email__Host`, `Email__FromAddress` et `Email__SiteUrl` (en `https`) sont **obligatoires** :
 sans eux, le site ne démarre pas.
 
+Avec Gmail : `Email__Host` = `smtp.gmail.com`, `Email__UserName` et `Email__FromAddress` = l'adresse Gmail
+complète, `Email__Password` = un **mot de passe d'application**, jamais celui du compte.
+
 | Clé | Valeur |
 |---|---|
 | `Email__Host` | serveur SMTP |
@@ -45,14 +48,18 @@ n'est pas créé et le journal l'indique, mais le site démarre quand même.
 
 ## Connexion externe
 
-Facultatif. Un fournisseur sans identifiant est ignoré.
+Facultatif. Un fournisseur sans identifiant ou sans secret est ignoré, son bouton n'apparaît pas.
+
+Adresse de retour à déclarer chez chaque fournisseur, à l'identique :
+
+| Fournisseur | Adresse de retour |
+|---|---|
+| Google | `https://votre-domaine/connexion/google/retour` |
+| GitHub (OAuth App) | `https://votre-domaine/connexion/github/retour` |
 
 | Clé | Valeur |
 |---|---|
 | `ExternalProviders__Providers__Google__ClientId` | identifiant client |
 | `ExternalProviders__Providers__Google__ClientSecret` | secret |
-| `ExternalProviders__Providers__Microsoft__ClientId` | identifiant client |
-| `ExternalProviders__Providers__Microsoft__ClientSecret` | secret |
-| `ExternalProviders__Providers__Microsoft__Tenant` | `common` |
 | `ExternalProviders__Providers__GitHub__ClientId` | identifiant client |
 | `ExternalProviders__Providers__GitHub__ClientSecret` | secret |

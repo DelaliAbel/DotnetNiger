@@ -16,6 +16,30 @@ namespace DotnetNiger.Web.Authentication;
 public static class ExternalSignInTicketEvents
 {
     /// <summary>
+    /// Ramène le visiteur à la page de connexion quand le fournisseur ne renvoie pas d'identité.
+    /// </summary>
+    /// <param name="context">Contexte de l'échec.</param>
+    /// <returns>Tâche terminée.</returns>
+    /// <remarks>
+    /// Annuler chez le fournisseur est un choix ordinaire. Sans ce traitement, il produit une
+    /// erreur 500. La cause reste consignée au journal, car un secret erroné arrive aussi ici.
+    /// </remarks>
+    public static Task OnRemoteFailure(RemoteFailureContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var logger = context.HttpContext.RequestServices
+            .GetRequiredService<ILoggerFactory>()
+            .CreateLogger(typeof(ExternalSignInTicketEvents).FullName!);
+        AccountLog.ConnexionExterneEchouee(logger, context.Scheme.Name, context.Failure);
+
+        context.HandleResponse();
+        context.Response.Redirect("/compte/connexion?erreur=fournisseur");
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
     /// Construit le gestionnaire d'événement de retour d'un fournisseur.
     /// </summary>
     /// <param name="provider">Nom de configuration du fournisseur.</param>

@@ -42,7 +42,11 @@ public sealed partial class SmtpEmailSender(
         courriel.From.Add(new MailboxAddress(_options.FromDisplayName, _options.FromAddress));
         courriel.To.Add(MailboxAddress.Parse(recipient));
         courriel.Subject = message.Subject;
-        courriel.Body = new BodyBuilder { HtmlBody = message.HtmlBody }.ToMessageBody();
+        courriel.Body = new BodyBuilder
+        {
+            HtmlBody = message.HtmlBody,
+            TextBody = message.TextBody,
+        }.ToMessageBody();
 
         if (!string.IsNullOrWhiteSpace(_options.ReplyToAddress))
         {

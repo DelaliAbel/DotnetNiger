@@ -15,9 +15,9 @@
     {
         <Alerte Variante="vert">@Confirmation</Alerte>
     }
-    else if (Error is not null)
+    else if (MessageErreur is not null)
     {
-        <Alerte Variante="rouge">@Error</Alerte>
+        <Alerte Variante="rouge">@MessageErreur</Alerte>
     }
 
     @* Les fournisseurs passent avant le mot de passe. La plupart des visiteurs arrivent
@@ -90,6 +90,16 @@
     public string? ReturnUrl { get; set; }
 
     private IReadOnlyList<EnabledProvider> EnabledProviders { get; set; } = [];
+
+    // Les parcours externes et la confirmation renvoient un code, le formulaire une phrase.
+    private string? MessageErreur => Error switch
+    {
+        "fournisseur" => "La connexion avec ce fournisseur n'a pas abouti. Réessayez ou utilisez votre mot de passe.",
+        "identite" => "Le fournisseur n'a pas transmis d'identité exploitable. Utilisez un autre moyen de connexion.",
+        "session" => "La demande a expiré. Recommencez la connexion.",
+        "confirmation" => "Ce lien de confirmation n'est pas valide ou a expiré.",
+        _ => Error,
+    };
 
     private string? Confirmation =>
         Confirmed switch

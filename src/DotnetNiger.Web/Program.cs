@@ -66,7 +66,7 @@ builder.Services.AddSingleton<PendingExternalSignInProtector>();
 builder.Services.AddDotnetNigerIdentity(builder.Configuration);
 
 // ---------- Connexion par fournisseur externe ----------
-// Le cookie Identity reste le schéma par défaut. Google, Microsoft et GitHub ne sont ajoutés
+// Le cookie Identity reste le schéma par défaut. Google et GitHub ne sont ajoutés
 // que si un identifiant et un secret figurent dans la configuration : le site démarre sans
 // eux plutôt que d'exposer un bouton qui échouerait.
 builder.Services

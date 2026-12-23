@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace DotnetNiger.Infrastructure.Identity;
 
 /// <summary>
-/// Traitement des retours de connexion depuis Google, Microsoft ou GitHub.
+/// Traitement des retours de connexion depuis Google ou GitHub.
 /// </summary>
 /// <remarks>
 /// Règle appliquée : l'adresse d'un compte est un identifiant, pas une preuve. Un compte

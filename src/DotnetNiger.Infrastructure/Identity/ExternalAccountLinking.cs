@@ -11,8 +11,8 @@ public static class ExternalAccountLinking
     /// Revendications par lesquelles un fournisseur atteste la possession d'une adresse.
     /// </summary>
     /// <remarks>
-    /// Google, Microsoft et GitHub n'utilisent pas le même nom : les deux premiers
-    /// publient <c>email_verified</c>, GitHub publie <c>verified</c>. Les deux signifient
+    /// Google et GitHub n'utilisent pas le même nom : le premier
+    /// publie <c>email_verified</c>, GitHub publie <c>verified</c>. Les deux signifient
     /// la même chose, et ignorer l'un des deux interdirait aux membres GitHub de
     /// rattacher leur compte.
     /// </remarks>

@@ -63,7 +63,6 @@ public static class ExternalProviderCatalog
     private static string LabelFor(string provider) => provider.ToUpperInvariant() switch
     {
         "GOOGLE" => "Google",
-        "MICROSOFT" => "Microsoft",
         "GITHUB" => "GitHub",
         _ => provider,
     };
@@ -73,11 +72,6 @@ public static class ExternalProviderCatalog
     /// </summary>
     /// <param name="provider">Clé de configuration du fournisseur.</param>
     /// <returns>Le nom de l'icône, ou <c>external-link</c> si le logo n'existe pas.</returns>
-    /// <remarks>
-    /// Microsoft n'a pas de logo dans la bibliothèque du site. Plutôt que d'ajouter un
-    /// symbole approximatif, on garde l'icône générique : un logo Microsoft approximatif se
-    /// lirait comme une faute, alors qu'une icône neutre reste honnête.
-    /// </remarks>
     private static string IconeFor(string provider) => provider.ToUpperInvariant() switch
     {
         "GOOGLE" => "google",

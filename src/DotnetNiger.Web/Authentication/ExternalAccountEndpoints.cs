@@ -24,7 +24,7 @@ public static class ExternalAccountEndpoints
         {
             var name = provider.Trim();
 
-            if (!TryGetSettings(configuration, name, out var settings))
+            if (!TryGetSettings(configuration, name, out _))
             {
                 // Un fournisseur absent n'est pas une erreur technique : le bouton ne doit
                 // pas exister. La réponse évite de révéler quels fournisseurs sont activés.
@@ -39,7 +39,7 @@ public static class ExternalAccountEndpoints
                 context.Request.Query["returnUrl"].ToString(),
                 CallbackPathFor(name));
 
-            return Results.Challenge(properties, [ExternalSchemes.ForProvider(name, settings.Tenant)]);
+            return Results.Challenge(properties, [ExternalSchemes.ForProvider(name)]);
         })
         .AllowAnonymous()
         .ExcludeFromDescription();

@@ -16,17 +16,16 @@ public sealed class ExternalProviderOptions
     public string? ClientSecret { get; set; }
 
     /// <summary>
-    /// Locataire Microsoft, par exemple <c>common</c> pour tous les comptes personnels
-    /// et professionnels. Sans effet pour les autres fournisseurs.
-    /// </summary>
-    public string? Tenant { get; set; }
-
-    /// <summary>
     /// Vrai si l'identifiant et le secret sont tous deux présents.
     /// </summary>
-    public bool IsConfigured =>
-        !string.IsNullOrWhiteSpace(ClientId)
-        && !string.IsNullOrWhiteSpace(ClientSecret);
+    /// <remarks>
+    /// Certains panneaux d'hébergement refusent une valeur vide : on y saisit alors « ? » ou
+    /// « - ». Pris pour un identifiant, ce caractère ferait apparaître un bouton qui échoue.
+    /// </remarks>
+    public bool IsConfigured => EstRenseigne(ClientId) && EstRenseigne(ClientSecret);
+
+    private static bool EstRenseigne(string? valeur) =>
+        valeur is not null && valeur.Any(char.IsLetterOrDigit);
 }
 
 /// <summary>
@@ -51,7 +50,6 @@ public sealed class ExternalProvidersOptions
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["Google"] = "Google",
-            ["Microsoft"] = "Microsoft",
             ["GitHub"] = "GitHub",
         };
 }

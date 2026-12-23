@@ -83,4 +83,10 @@ internal static partial class AccountLog
         Level = LogLevel.Information,
         Message = "Demande de réinitialisation pour une adresse sans compte : {Email}")]
     internal static partial void ReinitialisationDemandeeInconnue(ILogger logger, string email);
+
+    [LoggerMessage(
+        EventId = 52,
+        Level = LogLevel.Warning,
+        Message = "Connexion externe non aboutie avec {Fournisseur}.")]
+    internal static partial void ConnexionExterneEchouee(ILogger logger, string fournisseur, Exception? exception);
 }
