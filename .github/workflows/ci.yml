@@ -35,7 +35,7 @@ jobs:
       - name: Installer le SDK .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          # global.json épingle 10.0.110 avec rollForward latestFeature : le préfixe de
+          # global.json épingle 10.0.110 avec rollForward latestMajor : le préfixe de
           # bande suffit, et une révision plus récente du même bande reste acceptée.
           dotnet-version: "10.0.x"
 
