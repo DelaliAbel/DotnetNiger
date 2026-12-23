@@ -42,12 +42,13 @@ La base locale est une base jetable. Pour la créer et la remplir :
   --startup-project src/DotnetNiger.Web
 ```
 
-Le premier administrateur vient du bloc `AdminBootstrap` de la configuration. Sans
+Le premier super administrateur vient du bloc `AdminBootstrap` de la configuration. Sans
 adresse ni mot de passe, il n'y en a pas.
 
 ## L'administration
 
-`/administration`, réservée au rôle `Admin`. La barre latérale couvre tout : contenu
+`/administration`, réservée aux rôles `Admin` et `SuperAdmin`. Les pages Membres et
+Paramètres exigent `SuperAdmin`. La barre latérale couvre tout : contenu
 (blog, événements, ressources, projets, partenaires), modération (commentaires,
 signalements, messages), communauté (membres, abonnés) et outils (paramètres, profil).
 

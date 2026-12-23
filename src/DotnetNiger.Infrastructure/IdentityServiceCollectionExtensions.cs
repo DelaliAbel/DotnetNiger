@@ -87,6 +87,7 @@ public static class IdentityServiceCollectionExtensions
 
             })
             .AddEntityFrameworkStores<DotnetNigerDbContext>()
+            .AddClaimsPrincipalFactory<RolesClaimsPrincipalFactory>()
             .AddDefaultTokenProviders();
 
         services.ConfigureApplicationCookie(options =>

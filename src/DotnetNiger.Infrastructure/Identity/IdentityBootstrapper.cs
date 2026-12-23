@@ -64,6 +64,7 @@ public sealed partial class IdentityBootstrapper(
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
+        await EnsureRoleAsync(roleManager, RoleNames.SuperAdmin);
         await EnsureRoleAsync(roleManager, RoleNames.Admin);
         await EnsureRoleAsync(roleManager, RoleNames.Member);
 
@@ -71,8 +72,16 @@ public sealed partial class IdentityBootstrapper(
             .GetSection(AdminBootstrapOptions.SectionName)
             .Get<AdminBootstrapOptions>() ?? new AdminBootstrapOptions();
 
+        var sansSuperAdministrateur =
+            (await userManager.GetUsersInRoleAsync(RoleNames.SuperAdmin)).Count == 0;
+
         if (!options.IsConfigured)
         {
+            if (sansSuperAdministrateur)
+            {
+                LogAucunSuperAdministrateur(logger);
+            }
+
             return;
         }
 
@@ -86,6 +95,22 @@ public sealed partial class IdentityBootstrapper(
         {
             // Le compte existe déjà : le démarrage ne remet jamais un mot de passe à zéro,
             // ce qui verrouillerait l'accès au site à chaque redéploiement.
+            //
+            // Une base antérieure au rôle SuperAdmin n'en compte aucun, et plus personne ne
+            // pourrait gérer les comptes : l'administrateur désigné par l'exploitation le reçoit.
+            if (sansSuperAdministrateur)
+            {
+                if (await userManager.IsInRoleAsync(existing, RoleNames.Admin))
+                {
+                    await userManager.AddToRoleAsync(existing, RoleNames.SuperAdmin);
+                    LogSuperAdministrateurPromu(logger, email);
+                }
+                else
+                {
+                    LogAucunSuperAdministrateur(logger);
+                }
+            }
+
             return;
         }
 
@@ -102,6 +127,7 @@ public sealed partial class IdentityBootstrapper(
             return;
         }
 
+        await userManager.AddToRoleAsync(admin, RoleNames.SuperAdmin);
         await userManager.AddToRoleAsync(admin, RoleNames.Admin);
         await userManager.AddToRoleAsync(admin, RoleNames.Member);
 
@@ -140,4 +166,16 @@ public sealed partial class IdentityBootstrapper(
         Level = LogLevel.Error,
         Message = "Le compte administrateur {Email} n'a pas pu être créé : {Motif}")]
     private static partial void LogCreationImpossiblee(ILogger logger, string email, string motif);
+
+    [LoggerMessage(
+        EventId = 32,
+        Level = LogLevel.Information,
+        Message = "Aucun super administrateur en base : le rôle est attribué à {Email}.")]
+    private static partial void LogSuperAdministrateurPromu(ILogger logger, string email);
+
+    [LoggerMessage(
+        EventId = 33,
+        Level = LogLevel.Warning,
+        Message = "Aucun compte ne porte le rôle SuperAdmin : les pages Membres et Paramètres sont inaccessibles.")]
+    private static partial void LogAucunSuperAdministrateur(ILogger logger);
 }

@@ -28,7 +28,7 @@ public sealed partial class AdminAccountsController
     /// <response code="201">Compte créé.</response>
     /// <response code="400">Adresse déjà utilisée, mot de passe refusé, ou rôle inconnu.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur.</response>
     [HttpPost]
     [ProducesResponseType<AdminAccountResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -38,7 +38,7 @@ public sealed partial class AdminAccountsController
         [FromBody] CreateAccountRequest request,
         CancellationToken cancellationToken)
     {
-        RequireAdministrateur(currentUser);
+        RequireSuperAdministrateur(currentUser);
 
         var email = request.Email.Trim();
 
@@ -101,7 +101,7 @@ public sealed partial class AdminAccountsController
     /// </remarks>
     /// <response code="200">Compte mis à jour.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur, ou vient de se désactiver.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur, ou vient de se désactiver.</response>
     /// <response code="404">Compte introuvable.</response>
     [HttpPut("{id:guid}")]
     [ProducesResponseType<AdminAccountResponse>(StatusCodes.Status200OK)]
@@ -113,7 +113,7 @@ public sealed partial class AdminAccountsController
         [FromBody] UpdateAccountRequest request,
         CancellationToken cancellationToken)
     {
-        var auteur = RequireAdministrateur(currentUser);
+        var auteur = RequireSuperAdministrateur(currentUser);
 
         if (id == auteur && !request.IsActive)
         {
@@ -184,7 +184,7 @@ public sealed partial class AdminAccountsController
     /// </remarks>
     /// <response code="204">Compte désactivé.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur, ou se désactive lui-même.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur, ou se désactive lui-même.</response>
     /// <response code="404">Compte introuvable.</response>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -193,7 +193,7 @@ public sealed partial class AdminAccountsController
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Desactiver(Guid id, CancellationToken cancellationToken)
     {
-        var auteur = RequireAdministrateur(currentUser);
+        var auteur = RequireSuperAdministrateur(currentUser);
 
         if (id == auteur)
         {

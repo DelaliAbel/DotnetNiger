@@ -35,9 +35,10 @@ complète, `Email__Password` = un **mot de passe d'application**, jamais celui d
 | `Email__SiteUrl` | `https://votre-domaine` |
 | `Email__ContactAddress` | adresse de contact |
 
-## Premier administrateur
+## Premier super administrateur
 
-Base neuve seulement, à supprimer ensuite. L'adresse sert d'identifiant de connexion. Le mot de passe
+Base neuve, ou base sans aucun `SuperAdmin` : un administrateur existant à cette adresse reçoit alors le rôle.
+À supprimer ensuite. L'adresse sert d'identifiant de connexion. Le mot de passe
 doit compter 12 caractères au moins, avec majuscule, minuscule, chiffre et symbole. Sinon, le compte
 n'est pas créé et le journal l'indique, mais le site démarre quand même.
 

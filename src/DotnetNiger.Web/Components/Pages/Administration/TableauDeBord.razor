@@ -7,6 +7,7 @@
 
 @attribute [Authorize(Roles = DotnetNiger.Application.Common.RoleNames.Admin)]
 @inject ServiceTableauDeBord Tableau
+@inject DotnetNiger.Application.Abstractions.ICurrentUserService Utilisateur
 
 @*
     Premier écran de l'administration : ce qui est en ligne, ce qui attend une décision, et
@@ -40,11 +41,14 @@ else
            oblige à retrouver l'entrée dans le menu latéral : le tableau de bord perd
            alors son intérêt, qui est précisément de raccourcir le chemin. *@
         <div class="admin-grille">
-            <a class="admin-carte admin-carte--lien" href="/administration/membres">
-                <span class="admin-carte__libelle">Membres actifs</span>
-                <span class="admin-carte__valeur">@_vue.Membres</span>
-                <span class="admin-carte__aller">Voir les membres <DnIcon Name="arrow-right" Size="14" /></span>
-            </a>
+            @if (EstSuperAdministrateur)
+            {
+                <a class="admin-carte admin-carte--lien" href="/administration/membres">
+                    <span class="admin-carte__libelle">Membres actifs</span>
+                    <span class="admin-carte__valeur">@_vue.Membres</span>
+                    <span class="admin-carte__aller">Voir les membres <DnIcon Name="arrow-right" Size="14" /></span>
+                </a>
+            }
 
             <a class="admin-carte admin-carte--lien" href="/administration/abonnes">
                 <span class="admin-carte__libelle">Abonnés confirmés</span>
@@ -153,7 +157,7 @@ else
         </p>
 
         <div class="admin-actions-rapides">
-            @foreach (var action in ActionsRapides)
+            @foreach (var action in ActionsRapides.Where(action => EstSuperAdministrateur || !action.SuperAdmin))
             {
                 <a class="admin-action-rapide" href="@action.Href">
                     <span class="admin-action-rapide__icone">
@@ -182,7 +186,7 @@ else
         new("/administration/actualites?nouveau=1", "Nouvel article", "Écrire et publier un billet de blog", "code"),
         new("/administration/evenements?nouveau=1", "Nouvel événement", "Annoncer un meetup ou un atelier", "calendar"),
         new("/administration/ressources?nouveau=1", "Nouvelle ressource", "Référencer un guide ou une bibliothèque", "book-open"),
-        new("/administration/membres?nouveau=1", "Nouveau membre", "Créer un compte à la main", "users"),
+        new("/administration/membres?nouveau=1", "Nouveau membre", "Créer un compte à la main", "users", SuperAdmin: true),
         new("/administration/projets?nouveau=1", "Nouveau projet", "Présenter un projet open source", "layers"),
         new("/administration/partenaires?nouveau=1", "Nouveau partenaire", "Ajouter un soutien ou un sponsor", "globe"),
     ];
@@ -192,12 +196,16 @@ else
     /// <param name="Titre">Intitulé affiché.</param>
     /// <param name="Note">Ce que l'action permet, en une ligne.</param>
     /// <param name="Icone">Nom d'icône dans la bibliothèque du site.</param>
-    private sealed record ActionRapide(string Href, string Titre, string Note, string Icone);
+    /// <param name="SuperAdmin">Vrai si l'écran est réservé au super administrateur.</param>
+    private sealed record ActionRapide(string Href, string Titre, string Note, string Icone, bool SuperAdmin = false);
 
     /// <summary>Culture des dates affichées : le site parle français, quelle que soit la machine.</summary>
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("fr-FR");
 
     private TableauDeBordVue? _vue;
+
+    private bool EstSuperAdministrateur
+        => Utilisateur.IsInRole(DotnetNiger.Application.Common.RoleNames.SuperAdmin);
 
     protected override async Task OnInitializedAsync() => _vue = await Tableau.LireAsync();
 }

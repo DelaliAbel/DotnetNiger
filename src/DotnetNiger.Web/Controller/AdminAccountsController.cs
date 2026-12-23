@@ -21,7 +21,7 @@ namespace DotnetNiger.Web.Controller;
 /// </remarks>
 [Route("api/admin/accounts")]
 [Tags("Administration des comptes")]
-[Authorize(Roles = RoleNames.Admin)]
+[Authorize(Roles = RoleNames.SuperAdmin)]
 public sealed partial class AdminAccountsController(
     IUnitOfWork unitOfWork,
     ICurrentUserService currentUser,
@@ -38,7 +38,7 @@ public sealed partial class AdminAccountsController(
     /// <returns>Une page de comptes.</returns>
     /// <response code="200">Comptes listés.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur.</response>
     [HttpGet]
     [ProducesResponseType<PageResponse<AdminAccountResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -51,7 +51,7 @@ public sealed partial class AdminAccountsController(
         [FromQuery] bool inactifsSeulement = false,
         CancellationToken cancellationToken = default)
     {
-        RequireAdministrateur(currentUser);
+        RequireSuperAdministrateur(currentUser);
 
         var demande = new PageRequest(page, pageSize);
 
@@ -100,7 +100,7 @@ public sealed partial class AdminAccountsController(
     /// <returns>Le compte demandé.</returns>
     /// <response code="200">Compte trouvé.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur.</response>
     /// <response code="404">Compte introuvable.</response>
     [HttpGet("{id:guid}")]
     [ProducesResponseType<AdminAccountResponse>(StatusCodes.Status200OK)]
@@ -109,7 +109,7 @@ public sealed partial class AdminAccountsController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AdminAccountResponse>> Lire(Guid id, CancellationToken cancellationToken)
     {
-        RequireAdministrateur(currentUser);
+        RequireSuperAdministrateur(currentUser);
 
         var compte = await ChargerCompte(id, cancellationToken);
 
@@ -121,9 +121,14 @@ public sealed partial class AdminAccountsController(
         return Ok(ApiProjections.ToAccount(compte, await RolesDeAsync(compte)));
     }
 
-    private Task<ApplicationUser?> ChargerCompte(Guid id, CancellationToken cancellationToken) =>
-        unitOfWork.ReadRepository<ApplicationUser>().Query
-            .FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
+    private async Task<ApplicationUser?> ChargerCompte(Guid id, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Chargé par Identity, donc suivi par le contexte. Une lecture non suivie donnerait deux
+        // instances du même compte dès qu'Identity le relit, et tout enregistrement échouerait.
+        return await userManager.FindByIdAsync(id.ToString());
+    }
 
     /// <summary>
     /// Résout les rôles de plusieurs comptes en une requête par rôle.

@@ -178,6 +178,6 @@ public static class AccountEndpoints
             .FindByEmailAsync(email?.Trim() ?? string.Empty);
 
         return compte is not null
-            && await signInManager.UserManager.IsInRoleAsync(compte, RoleNames.Admin);
+            && RoleNames.Principal(await signInManager.UserManager.GetRolesAsync(compte)) != RoleNames.Member;
     }
 }

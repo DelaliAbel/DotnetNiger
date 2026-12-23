@@ -71,4 +71,22 @@ public abstract partial class ApiControllerBase
 
         return utilisateur;
     }
+
+    /// <summary>
+    /// Exige le rôle de super administrateur.
+    /// </summary>
+    /// <param name="currentUser">Service utilisateur courant.</param>
+    /// <returns>Identifiant du super administrateur.</returns>
+    /// <exception cref="DomainException">Si l'appelant n'est pas super administrateur.</exception>
+    protected static Guid RequireSuperAdministrateur(ICurrentUserService currentUser)
+    {
+        var utilisateur = RequireUser(currentUser);
+
+        if (!currentUser.IsInRole(RoleNames.SuperAdmin))
+        {
+            throw new DomainException("forbidden", "Cette action est réservée aux super administrateurs.");
+        }
+
+        return utilisateur;
+    }
 }

@@ -184,7 +184,7 @@ public sealed class MembersController(
     /// <response code="400">Confirmation absente ou incomplète.</response>
     /// <response code="401">Utilisateur anonyme.</response>
     /// <response code="404">Compte introuvable ou désactivé.</response>
-    /// <response code="409">Le compte est le dernier administrateur actif.</response>
+    /// <response code="409">Le compte est le dernier super administrateur actif.</response>
     [HttpDelete("me")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -229,7 +229,7 @@ public sealed class MembersController(
         {
             throw new DomainException(
                 "last_admin",
-                "Impossible de supprimer le dernier compte d'administrateur actif.");
+                "Impossible de supprimer le dernier compte de super administrateur actif.");
         }
 
         await accountDeletion.DeleteAsync(id, cancellationToken);
@@ -242,28 +242,28 @@ public sealed class MembersController(
     }
 
     /// <summary>
-    /// Indique si un compte est le dernier administrateur actif du site.
+    /// Indique si un compte est le dernier super administrateur actif du site.
     /// </summary>
     /// <param name="compte">Compte concerné, déjà chargé.</param>
     /// <param name="cancellationToken">Jeton d'annulation.</param>
-    /// <returns><see langword="true"/> si aucun autre administrateur actif ne subsiste.</returns>
+    /// <returns><see langword="true"/> si aucun autre super administrateur actif ne subsiste.</returns>
     /// <remarks>
     /// Même règle que dans l'administration des comptes, appliquée ici à la suppression
-    /// volontaire : se retirer soi-même est permis, laisser le site sans administrateur ne
+    /// volontaire : se retirer soi-même est permis, laisser le site sans super administrateur ne
     /// l'est pas.
     /// </remarks>
     private async Task<bool> EstDernierAdministrateurAsync(
         ApplicationUser compte,
         CancellationToken cancellationToken)
     {
-        if (!await userManager.IsInRoleAsync(compte, RoleNames.Admin))
+        if (!await userManager.IsInRoleAsync(compte, RoleNames.SuperAdmin))
         {
             return false;
         }
 
         var maintenant = DateTimeOffset.UtcNow;
 
-        var admins = await userManager.GetUsersInRoleAsync(RoleNames.Admin);
+        var admins = await userManager.GetUsersInRoleAsync(RoleNames.SuperAdmin);
         cancellationToken.ThrowIfCancellationRequested();
 
         return !admins.Any(

@@ -24,7 +24,7 @@ public sealed partial class AdminAccountsController
     /// </remarks>
     /// <response code="204">Compte déverrouillé.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur.</response>
     /// <response code="404">Compte introuvable.</response>
     [HttpPost("{id:guid}/unlock")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -33,7 +33,7 @@ public sealed partial class AdminAccountsController
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Debloquer(Guid id, CancellationToken cancellationToken)
     {
-        RequireAdministrateur(currentUser);
+        RequireSuperAdministrateur(currentUser);
 
         var compte = await ChargerCompte(id, cancellationToken);
 
@@ -58,7 +58,7 @@ public sealed partial class AdminAccountsController
     /// </remarks>
     /// <response code="204">Compte marqué comme vérifié.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur.</response>
     /// <response code="404">Compte introuvable ou sans adresse.</response>
     [HttpPost("{id:guid}/confirm-email")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -67,7 +67,7 @@ public sealed partial class AdminAccountsController
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ConfirmerEmail(Guid id, CancellationToken cancellationToken)
     {
-        RequireAdministrateur(currentUser);
+        RequireSuperAdministrateur(currentUser);
 
         var compte = await ChargerCompte(id, cancellationToken);
 

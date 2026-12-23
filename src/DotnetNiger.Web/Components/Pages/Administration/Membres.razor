@@ -8,7 +8,7 @@
 @using DotnetNiger.Application.Common
 @using DotnetNiger.Web.Services.Administration
 
-@attribute [Authorize(Roles = DotnetNiger.Application.Common.RoleNames.Admin)]
+@attribute [Authorize(Roles = DotnetNiger.Application.Common.RoleNames.SuperAdmin)]
 
 @inject ServiceMembres Service
 @inject ICurrentUserService UtilisateurCourant
@@ -299,9 +299,9 @@ else
                     </div>
 
                     <p class="admin-formulaire__aide">
-                        Seuls les administrateurs accèdent à cette page. Le rôle d'un
-                        administrateur ne peut pas lui être retiré : le serveur l'empêche, pour
-                        que l'application ne se retrouve jamais sans administrateur.
+                        SuperAdmin a tous les droits. Admin gère les contenus et la modération,
+                        sans les pages Membres et Paramètres. Le serveur refuse de retirer le
+                        dernier SuperAdmin, pour que le site reste administrable.
                     </p>
                 </div>
 
@@ -477,7 +477,7 @@ else
         _formePrenom = ligne.Prenom;
         _formeNom = ligne.Nom;
         _formeCourriel = ligne.Courriel ?? string.Empty;
-        _formeRole = ligne.Roles.FirstOrDefault() ?? RoleNames.Member;
+        _formeRole = RoleNames.Principal(ligne.Roles);
         _formeEquipe = ligne.EstEquipe;
         _formeConfirme = ligne.EmailConfirme;
         _formeFonction = ligne.Fonction ?? string.Empty;
@@ -683,7 +683,7 @@ else
         await InvokeAsync(StateHasChanged);
     }
 
-    private static string EtiquetteRole(string role) => role == RoleNames.Admin ? "badge--violet" : "badge--ink";
+    private static string EtiquetteRole(string role) => role == RoleNames.Member ? "badge--ink" : "badge--violet";
 
     /// <summary>
     /// Message d'erreur d'une réponse refusée, tel que le serveur l'a formulé.

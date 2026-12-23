@@ -50,7 +50,7 @@ public sealed class ExternalCallbackHandler(
 
                 // Même règle que la connexion locale : le rôle décide de la destination
                 // quand le visiteur n'en a pas demandé une.
-                var estAdministrateur = await userManager.IsInRoleAsync(result.User!, RoleNames.Admin);
+                var estAdministrateur = RoleNames.Principal(await userManager.GetRolesAsync(result.User!)) != RoleNames.Member;
 
                 return ExternalCallbackOutcome.SignedIn(
                     DestinationConnexion.Pour(returnUrl, estAdministrateur));

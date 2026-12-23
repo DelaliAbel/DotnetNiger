@@ -21,7 +21,7 @@ namespace DotnetNiger.Web.Controller;
 /// </remarks>
 [Route("api/admin/settings")]
 [Tags("Réglages du site")]
-[Authorize(Roles = RoleNames.Admin)]
+[Authorize(Roles = RoleNames.SuperAdmin)]
 public sealed class AdminSettingsController(
     ICurrentUserService currentUser,
     ServiceReglages reglages) : ApiControllerBase
@@ -31,17 +31,16 @@ public sealed class AdminSettingsController(
     /// <returns>Les réglages en vigueur.</returns>
     /// <response code="200">Réglages lus.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur.</response>
     [HttpGet]
     [ProducesResponseType<SiteSettingsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<SiteSettingsResponse>> Lire(CancellationToken cancellationToken)
     {
-        RequireAdministrateur(currentUser);
+        RequireSuperAdministrateur(currentUser);
 
         var valeurs = await reglages.LireAsync(cancellationToken);
-
         return Ok(ToResponse(valeurs));
     }
 
@@ -51,7 +50,7 @@ public sealed class AdminSettingsController(
     /// <returns>Les réglages après enregistrement.</returns>
     /// <response code="200">Réglages enregistrés.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur.</response>
     [HttpPut]
     [ProducesResponseType<SiteSettingsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -60,7 +59,7 @@ public sealed class AdminSettingsController(
         [FromBody] UpdateSiteSettingsRequest request,
         CancellationToken cancellationToken)
     {
-        RequireAdministrateur(currentUser);
+        RequireSuperAdministrateur(currentUser);
 
         var modifications = new (string Cle, string? Valeur)[]
         {

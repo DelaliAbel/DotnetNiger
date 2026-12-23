@@ -1,6 +1,7 @@
 @using DotnetNiger.Web.Services.Administration
 @using Microsoft.AspNetCore.Authorization
 @inject IServiceScopeFactory Portees
+@inject DotnetNiger.Application.Abstractions.ICurrentUserService Utilisateur
 
 @attribute [Authorize(Roles = DotnetNiger.Application.Common.RoleNames.Admin)]
 
@@ -36,7 +37,7 @@
                     <summary class="admin-nav__groupe-titre">@groupe.Titre</summary>
 
                     <ul class="admin-nav__liste">
-                        @foreach (var entree in groupe.Entrees)
+                        @foreach (var entree in groupe.Entrees.Where(EstVisible))
                         {
                             var actif = EstActive(entree.Href);
 
@@ -102,17 +103,20 @@
         ]),
         new("Communauté",
         [
-            new("/administration/membres", "Membres", "users"),
+            new("/administration/membres", "Membres", "users", SuperAdmin: true),
             new("/administration/abonnes", "Abonnés", "send"),
         ]),
         new("Outils",
         [
-            new("/administration/parametres", "Paramètres", "star"),
+            new("/administration/parametres", "Paramètres", "star", SuperAdmin: true),
             new("/administration/profil", "Mon profil", "key"),
         ]),
     ];
 
     private CompteursVue? _compteurs;
+
+    private bool EstVisible(Entree entree)
+        => !entree.SuperAdmin || Utilisateur.IsInRole(DotnetNiger.Application.Common.RoleNames.SuperAdmin);
 
     [Inject] private NavigationManager Navigation { get; set; } = default!;
 
@@ -189,5 +193,6 @@
     /// <param name="Href">Adresse.</param>
     /// <param name="Titre">Libellé affiché.</param>
     /// <param name="Icone">Nom d'icône dans la bibliothèque du site.</param>
-    private sealed record Entree(string Href, string Titre, string Icone);
+    /// <param name="SuperAdmin">Vrai si l'écran est réservé au super administrateur.</param>
+    private sealed record Entree(string Href, string Titre, string Icone, bool SuperAdmin = false);
 }

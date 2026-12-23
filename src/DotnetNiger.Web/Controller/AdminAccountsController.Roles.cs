@@ -11,7 +11,7 @@ namespace DotnetNiger.Web.Controller;
 /// </summary>
 /// <remarks>
 /// Toutes les écritures convergent vers <c>AppliquerLesRolesAsync</c>, qui ne fait que la
-/// différence entre les rôles actuels et les rôles attendus. Une exception : l'administrateur
+/// différence entre les rôles actuels et les rôles attendus. Une exception : le super administrateur
 /// ne peut pas se retirer son propre rôle, ni être le dernier à le porter, sans quoi
 /// l'application deviendrait impossible à administrer depuis son interface.
 /// </remarks>
@@ -25,13 +25,13 @@ public sealed partial class AdminAccountsController
     /// <remarks>
     /// Les rôles sont remplacés, et non ajoutés : l'interface d'administration envoie la
     /// liste complète, ce qui évite qu'un retrait de rôle soit impossible à exprimer. L'appelant
-    /// ne peut pas se retirer son propre rôle d'administrateur, afin de ne pas se verrouiller
+    /// ne peut pas se retirer son propre rôle de super administrateur, afin de ne pas se verrouiller
     /// hors de l'administration.
     /// </remarks>
     /// <response code="200">Rôles remplacés.</response>
-    /// <response code="400">Rôle inconnu, ou retrait du dernier administrateur.</response>
+    /// <response code="400">Rôle inconnu, ou retrait du dernier super administrateur.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur, ou retire son propre rôle.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur, ou retire son propre rôle.</response>
     /// <response code="404">Compte introuvable.</response>
     [HttpPut("{id:guid}/roles")]
     [ProducesResponseType<AdminAccountResponse>(StatusCodes.Status200OK)]
@@ -44,19 +44,19 @@ public sealed partial class AdminAccountsController
         [FromBody] ChangeRolesRequest request,
         CancellationToken cancellationToken)
     {
-        var auteur = RequireAdministrateur(currentUser);
+        var auteur = RequireSuperAdministrateur(currentUser);
 
         var demandes = Normaliser(request.Roles);
 
-        if (!demandes.Contains(RoleNames.Admin, StringComparer.OrdinalIgnoreCase)
+        if (!demandes.Contains(RoleNames.SuperAdmin, StringComparer.OrdinalIgnoreCase)
             && await EstDernierAdministrateurAsync(id, demande: true, cancellationToken))
         {
-            throw new DomainException("last_admin", "Impossible de retirer le dernier rôle d'administrateur actif.");
+            throw new DomainException("last_admin", "Impossible de retirer le dernier rôle de super administrateur actif.");
         }
 
-        if (id == auteur && !demandes.Contains(RoleNames.Admin, StringComparer.OrdinalIgnoreCase))
+        if (id == auteur && !demandes.Contains(RoleNames.SuperAdmin, StringComparer.OrdinalIgnoreCase))
         {
-            throw new DomainException("self_lockout", "Vous ne pouvez pas retirer votre propre rôle d'administrateur.");
+            throw new DomainException("self_lockout", "Vous ne pouvez pas retirer votre propre rôle de super administrateur.");
         }
 
         await VerifierLesRôlesAsync(demandes, cancellationToken);
@@ -81,7 +81,7 @@ public sealed partial class AdminAccountsController
     /// <response code="200">Rôle ajouté.</response>
     /// <response code="400">Rôle inconnu.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur.</response>
     /// <response code="404">Compte introuvable.</response>
     [HttpPost("{id:guid}/roles")]
     [ProducesResponseType<AdminAccountResponse>(StatusCodes.Status200OK)]
@@ -94,7 +94,7 @@ public sealed partial class AdminAccountsController
         [FromQuery] string role,
         CancellationToken cancellationToken)
     {
-        RequireAdministrateur(currentUser);
+        RequireSuperAdministrateur(currentUser);
 
         var compte = await ChargerCompte(id, cancellationToken);
 
@@ -121,13 +121,13 @@ public sealed partial class AdminAccountsController
     /// <param name="cancellationToken">Jeton d'annulation.</param>
     /// <returns>Le compte sans ce rôle.</returns>
     /// <remarks>
-    /// Le rôle d'administrateur n'est pas retiré s'il s'agit du dernier administrateur actif :
+    /// Le rôle de super administrateur n'est pas retiré s'il s'agit du dernier actif :
     /// l'application deviendrait impossible à administrer depuis son interface.
     /// </remarks>
     /// <response code="200">Rôle retiré.</response>
-    /// <response code="400">Le compte ne porte pas ce rôle, ou c'est le dernier administrateur.</response>
+    /// <response code="400">Le compte ne porte pas ce rôle, ou c'est le dernier super administrateur.</response>
     /// <response code="401">Utilisateur anonyme.</response>
-    /// <response code="403">L'appelant n'est pas administrateur, ou retire son propre rôle.</response>
+    /// <response code="403">L'appelant n'est pas super administrateur, ou retire son propre rôle.</response>
     /// <response code="404">Compte introuvable.</response>
     [HttpDelete("{id:guid}/roles")]
     [ProducesResponseType<AdminAccountResponse>(StatusCodes.Status200OK)]
@@ -140,12 +140,12 @@ public sealed partial class AdminAccountsController
         [FromQuery] string role,
         CancellationToken cancellationToken)
     {
-        var auteur = RequireAdministrateur(currentUser);
+        var auteur = RequireSuperAdministrateur(currentUser);
 
         if (id == auteur
-            && string.Equals(role.Trim(), RoleNames.Admin, StringComparison.OrdinalIgnoreCase))
+            && string.Equals(role.Trim(), RoleNames.SuperAdmin, StringComparison.OrdinalIgnoreCase))
         {
-            throw new DomainException("self_lockout", "Vous ne pouvez pas retirer votre propre rôle d'administrateur.");
+            throw new DomainException("self_lockout", "Vous ne pouvez pas retirer votre propre rôle de super administrateur.");
         }
 
         var compte = await ChargerCompte(id, cancellationToken);
@@ -165,10 +165,10 @@ public sealed partial class AdminAccountsController
             throw new DomainException("role_missing", $"Ce compte ne porte pas le rôle {role.Trim()}.");
         }
 
-        if (string.Equals(cible, RoleNames.Admin, StringComparison.OrdinalIgnoreCase)
+        if (string.Equals(cible, RoleNames.SuperAdmin, StringComparison.OrdinalIgnoreCase)
             && await EstDernierAdministrateurAsync(id, demande: true, cancellationToken))
         {
-            throw new DomainException("last_admin", "Impossible de retirer le dernier rôle d'administrateur actif.");
+            throw new DomainException("last_admin", "Impossible de retirer le dernier rôle de super administrateur actif.");
         }
 
         await VerifierAsync(userManager.RemoveFromRoleAsync(compte, cible), "role_error");
@@ -235,12 +235,12 @@ public sealed partial class AdminAccountsController
     }
 
     /// <summary>
-    /// Indique si un compte est le dernier administrateur actif.
+    /// Indique si un compte est le dernier super administrateur actif.
     /// </summary>
     /// <param name="compteId">Identifiant du compte concerné.</param>
-    /// <param name="demande">La demande retire-t-elle le rôle d'administrateur ?</param>
+    /// <param name="demande">La demande retire-t-elle le rôle de super administrateur ?</param>
     /// <param name="cancellationToken">Jeton d'annulation.</param>
-    /// <returns><see langword="true"/> si aucun autre administrateur actif ne subsiste.</returns>
+    /// <returns><see langword="true"/> si aucun autre super administrateur actif ne subsiste.</returns>
     private async Task<bool> EstDernierAdministrateurAsync(
         Guid compteId,
         bool demande,
@@ -251,7 +251,7 @@ public sealed partial class AdminAccountsController
             return false;
         }
 
-        var admins = await userManager.GetUsersInRoleAsync(RoleNames.Admin);
+        var admins = await userManager.GetUsersInRoleAsync(RoleNames.SuperAdmin);
 
         var maintenant = DateTimeOffset.UtcNow;
 
