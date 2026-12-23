@@ -16,9 +16,9 @@ public sealed class RolesTests
     [Theory]
     [InlineData(new[] { "SuperAdmin" }, new[] { "Admin", "Member", "SuperAdmin" })]
     [InlineData(new[] { "SuperAdmin", "Admin" }, new[] { "Admin", "Member", "SuperAdmin" })]
-    [InlineData(new[] { "Admin" }, new[] { "Admin" })]
+    [InlineData(new[] { "Admin" }, new[] { "Admin", "Member" })]
     [InlineData(new[] { "Member" }, new[] { "Member" })]
-    public void SeulLeSuperAdministrateurHeriteDesAutresRoles(string[] portes, string[] attendus)
+    public void ChaqueRoleEnglobeLesRolesMoinsLarges(string[] portes, string[] attendus)
     {
         var identite = new ClaimsIdentity(portes.Select(role => new Claim(ClaimTypes.Role, role)), "test");
 

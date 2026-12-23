@@ -351,6 +351,12 @@ else
 
         await InvokeAsync(StateHasChanged);
 
+        // Sans attendre : l'appelant garderait ses boutons désactivés pendant l'affichage.
+        _ = EffacerPlusTard(annonce);
+    }
+
+    private async Task EffacerPlusTard(Annonce annonce)
+    {
         await Task.Delay(4000);
         _messages.Remove(annonce);
         await InvokeAsync(StateHasChanged);

@@ -6,12 +6,12 @@ using Microsoft.Extensions.Options;
 namespace DotnetNiger.Infrastructure.Identity;
 
 /// <summary>
-/// Ajoute à la session d'un super administrateur les rôles que le sien englobe.
+/// Ajoute à la session les rôles englobés par celui du compte : SuperAdmin, puis Admin, puis Member.
 /// </summary>
 /// <remarks>
 /// Un compte ne porte en général qu'un rôle en base. Sans cet ajout, chaque contrôle du rôle
-/// <c>Admin</c> ou <c>Member</c> devrait aussi citer <c>SuperAdmin</c>, et un seul oubli
-/// fermerait une page au compte censé tout pouvoir faire.
+/// <c>Admin</c> ou <c>Member</c> devrait citer aussi les rôles plus larges, et un seul oubli
+/// ferait perdre des droits à un membre promu.
 /// </remarks>
 public sealed class RolesClaimsPrincipalFactory(
     UserManager<ApplicationUser> userManager,
@@ -30,24 +30,23 @@ public sealed class RolesClaimsPrincipalFactory(
     }
 
     /// <summary>
-    /// Complète l'identité si elle porte le rôle de super administrateur.
+    /// Complète l'identité avec les rôles moins larges que le sien.
     /// </summary>
     /// <param name="identite">Identité à compléter.</param>
     public static void AjouterRolesEnglobes(ClaimsIdentity identite)
     {
         ArgumentNullException.ThrowIfNull(identite);
 
-        if (!identite.HasClaim(identite.RoleClaimType, RoleNames.SuperAdmin))
-        {
-            return;
-        }
+        Englober(identite, RoleNames.SuperAdmin, RoleNames.Admin);
+        Englober(identite, RoleNames.Admin, RoleNames.Member);
+    }
 
-        foreach (var role in new[] { RoleNames.Admin, RoleNames.Member })
+    private static void Englober(ClaimsIdentity identite, string porte, string englobe)
+    {
+        if (identite.HasClaim(identite.RoleClaimType, porte)
+            && !identite.HasClaim(identite.RoleClaimType, englobe))
         {
-            if (!identite.HasClaim(identite.RoleClaimType, role))
-            {
-                identite.AddClaim(new Claim(identite.RoleClaimType, role));
-            }
+            identite.AddClaim(new Claim(identite.RoleClaimType, englobe));
         }
     }
 }

@@ -501,7 +501,8 @@ else
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_formeNom))
+        // En édition, le nom n'est pas affiché : l'exiger bloquerait les comptes qui n'en ont pas.
+        if (_edition is null && string.IsNullOrWhiteSpace(_formeNom))
         {
             _erreur = "Donnez un nom au compte : il est affiché sur toutes ses contributions.";
             return;
@@ -519,6 +520,8 @@ else
             return;
         }
 
+        string annonce;
+
         _envoi = true;
 
         try
@@ -531,19 +534,21 @@ else
                 return;
             }
 
-            var annonce = _edition is null ? "Compte créé." : "Compte enregistré.";
+            annonce = _edition is null ? "Compte créé." : "Compte enregistré.";
 
             FermerFormulaire();
 
             Service.Oublie();
             _donnees = await Service.LireAsync();
-
-            await Previent(annonce, true);
         }
         finally
         {
             _envoi = false;
         }
+
+        // Hors du bloc : l'annonce reste quatre secondes à l'écran, et les boutons
+        // seraient désactivés pendant tout ce temps.
+        await Previent(annonce, true);
     }
 
     /// <summary>Crée un compte à partir des champs saisis.</summary>
@@ -715,18 +720,22 @@ else
     /// <param name="Corps">Corps décodé de la réponse.</param>
     private sealed record ReponseApi(bool Ok, int Statut, object? Corps)
     {
+        /// <summary>Corps, seulement si c'est un objet : lire une propriété d'un texte lève une exception.</summary>
+        private JsonElement? Objet
+            => Corps is JsonElement { ValueKind: JsonValueKind.Object } objet ? objet : null;
+
         /// <summary>Message d'erreur, au format problem details.</summary>
-        public string? Titre => (Corps as JsonElement?)?.TryGetProperty("title", out var titre) == true
+        public string? Titre => Objet?.TryGetProperty("title", out var titre) == true
             ? titre.GetString()
             : null;
 
         /// <summary>Précision de l'erreur, quand le serveur en a produit une.</summary>
-        public string? Detail => (Corps as JsonElement?)?.TryGetProperty("detail", out var detail) == true
+        public string? Detail => Objet?.TryGetProperty("detail", out var detail) == true
             ? detail.GetString()
             : null;
 
         /// <summary>Précisions de validation, quand le serveur en a produit.</summary>
-        public string? Erreurs => (Corps as JsonElement?)?.TryGetProperty("errors", out var erreurs) == true
+        public string? Erreurs => Objet?.TryGetProperty("errors", out var erreurs) == true
             ? string.Join(
                 " ",
                 erreurs.EnumerateObject().SelectMany(entree => entree.Value.EnumerateArray())

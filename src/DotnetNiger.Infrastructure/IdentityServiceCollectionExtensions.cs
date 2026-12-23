@@ -142,9 +142,9 @@ public static class IdentityServiceCollectionExtensions
 
         services.Configure<SecurityStampValidatorOptions>(options =>
         {
-            // Un cookie valide ne devrait pas être accepté plus d'un quart d'heure sans
-            // revalidation, afin qu'une révocation de rôle prenne effet rapidement.
-            options.ValidationInterval = TimeSpan.FromMinutes(15);
+            // Un changement de rôle s'applique à une session ouverte à la revalidation suivante.
+            // Une minute coûte une lecture par minute et par visiteur connecté.
+            options.ValidationInterval = TimeSpan.FromMinutes(1);
         });
 
         // Rôles et premier administrateur créés au démarrage, de façon idempotente.
